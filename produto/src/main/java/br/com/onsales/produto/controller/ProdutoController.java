@@ -15,13 +15,11 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/produto")
+@RequestMapping("/produtos")
 public class ProdutoController {
     @Autowired
     private ProdutoService produtoService;
 
-    @Autowired
-    private ProdutoRepository produtoRepository;
 
     @GetMapping
     public ResponseEntity<List<ProdutoResponseDTO>> buscar (){
@@ -31,8 +29,8 @@ public class ProdutoController {
 
     @GetMapping("/{id}")
     public ResponseEntity detalhe(@PathVariable UUID id){
-        var produto = produtoRepository.getReferenceById(id);
-        return ResponseEntity.ok( new ProdutoResponseDTO(produto));
+        var produto = produtoService.getProdutoId(id);
+        return ResponseEntity.ok(produto);
     }
 
     @PostMapping

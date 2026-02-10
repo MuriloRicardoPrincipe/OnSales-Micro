@@ -38,6 +38,28 @@ public class EstoqueService {
         return estoqueRepository.findAll().stream().map(EstoqueResponseDTO::new).toList();
     }
 
+    public EstoqueResponseDTO getEstoqueById(UUID id) {
+        var estoque = estoqueRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Estoque não encontrado"));
+
+        return mapEstoqueResponse(estoque);
+    }
+
+    public EstoqueResponseDTO criar(EstoqueCreateOrUpdateDTO dto){
+
+        Estoque estoque = new Estoque(
+                dto.produtoId(),
+                dto.quantidade(),
+                dto.quantidadeMinima(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        estoqueRepository.save(estoque);
+
+        return mapEstoqueResponse(estoque);
+    }
+
     @Transactional
     @KafkaListener(topics = "estoque-topic", groupId = "grupo-estoque")
     @RetryableTopic(
@@ -78,12 +100,6 @@ public class EstoqueService {
         }
     }
 
-
-//
-//    @KafkaListener(topics = "estoque-topic", groupId = "grupo-estoque")
-//    public void consumirProdutoKf(ProdutoCriadoEvent event) {
-//        System.out.println("Produto recebido: " + event.produtoId());
-//    }
     @Transactional
     public EstoqueResponseDTO atualizar(UUID id, EstoqueCreateOrUpdateDTO dto){
 
@@ -97,14 +113,7 @@ public class EstoqueService {
                 LocalDateTime.now()
         );
 
-        return new EstoqueResponseDTO(
-                estoque.getId(),
-                estoque.getProdutoId(),
-                estoque.getQuantidade(),
-                estoque.getQuantidadeMinima(),
-                estoque.getCriacao(),
-                estoque.getAtualizado()
-        );
+        return mapEstoqueResponse(estoque);
     }
 
     public void excluir(UUID id) {
@@ -114,5 +123,19 @@ public class EstoqueService {
 
     }
 
+    private EstoqueResponseDTO mapEstoqueResponse(Estoque estoque) {
+        return new EstoqueResponseDTO(
+                estoque.getId(),
+                estoque.getProdutoId(),
+                estoque.getQuantidade(),
+                estoque.getQuantidadeMinima(),
+                estoque.getCriacao(),
+                estoque.getAtualizado()
+        );
+    }
+//    @KafkaListener(topics = "estoque-topic", groupId = "grupo-estoque")
+//    public void consumirProdutoKf(ProdutoCriadoEvent event) {
+//        System.out.println("Produto recebido: " + event.produtoId());
+//    }
 }
 

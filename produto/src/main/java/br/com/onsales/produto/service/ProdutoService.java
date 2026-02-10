@@ -10,6 +10,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +31,14 @@ public class ProdutoService {
 
     public List<ProdutoResponseDTO> listar(){
         return repository.findAll().stream().map(ProdutoResponseDTO::new).toList();
+    }
+
+    public ProdutoResponseDTO getProdutoId(UUID id) {
+
+        Produto produto = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+
+        return mapToResponse(produto);
     }
 
     public ProdutoResponseDTO criar(ProdutoCreateOrUpdateDTO dto){
@@ -57,17 +66,10 @@ public class ProdutoService {
                 event
         );
 
-        return new ProdutoResponseDTO(
-                produto.getId(),
-                produto.getNome(),
-                produto.getDescricao(),
-                produto.getPreco(),
-                produto.getAtivo(),
-                produto.getCriacao(),
-                produto.getAtualizado()
-        );
+        return mapToResponse(produto);
     }
 
+    @Transactional
     public ProdutoResponseDTO atualizar(UUID id, ProdutoCreateOrUpdateDTO dto){
 
         var produto = repository.findById(id)
@@ -80,17 +82,10 @@ public class ProdutoService {
                 LocalDateTime.now()
         );
 
-        return new ProdutoResponseDTO(
-                produto.getId(),
-                produto.getNome(),
-                produto.getDescricao(),
-                produto.getPreco(),
-                produto.getAtivo(),
-                produto.getCriacao(),
-                produto.getAtualizado()
-        );
+        return mapToResponse(produto);
     }
 
+    @Transactional
     public void desativar(UUID id){
         var produto = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
@@ -105,4 +100,15 @@ public class ProdutoService {
         repository.delete(produto);
     }
 
+    private ProdutoResponseDTO mapToResponse(Produto produto) {
+        return new ProdutoResponseDTO(
+                produto.getId(),
+                produto.getNome(),
+                produto.getDescricao(),
+                produto.getPreco(),
+                produto.getAtivo(),
+                produto.getCriacao(),
+                produto.getAtualizado()
+        );
+    }
 }

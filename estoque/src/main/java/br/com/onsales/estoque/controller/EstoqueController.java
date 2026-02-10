@@ -19,9 +19,6 @@ import java.util.UUID;
 public class EstoqueController {
 
     @Autowired
-    EstoqueRepository estoqueRepository;
-
-    @Autowired
     EstoqueService estoqueService;
 
     @GetMapping
@@ -32,8 +29,19 @@ public class EstoqueController {
 
     @GetMapping("/{id}")
     public ResponseEntity detalhe(@PathVariable UUID id){
-        var estoque = estoqueRepository.getReferenceById(id);
-        return ResponseEntity.ok( new EstoqueResponseDTO(estoque));
+        var estoque = estoqueService.getEstoqueById(id);
+        return ResponseEntity.ok(estoque);
+    }
+
+    @PostMapping
+    public ResponseEntity<EstoqueResponseDTO> criar(@RequestBody @Valid EstoqueCreateOrUpdateDTO dto){
+
+        EstoqueResponseDTO estoque = estoqueService.criar(dto);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(estoque);
+
     }
 
     @PutMapping("/{id}")
